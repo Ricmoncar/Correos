@@ -1,0 +1,254 @@
+<!-- index.html MODIFICADO -->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detector de SPAM - ML</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header (sin cambios) -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="40" height="40" rx="8" fill="url(#gradient)"/>
+                        <path d="M12 20L18 26L28 14" stroke="white" stroke-width="3" stroke-linecap="round"/>
+                        <defs>
+                            <linearGradient id="gradient" x1="0" y1="0" x2="40" y2="40">
+                                <stop offset="0%" stop-color="#667eea"/>
+                                <stop offset="100%" stop-color="#764ba2"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <h1>Detector de SPAM</h1>
+                </div>
+                <div class="badge">Machine Learning</div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Input Section (sin cambios) -->
+            <div class="card input-section">
+                <h2>Analiza tu correo</h2>
+                <p class="subtitle">Introduce el título o asunto del correo electrónico</p>
+                <div class="input-group">
+                    <textarea id="correoInput" placeholder="Ej: ¡Ganaste un premio de $1 millón, haz clic ahora!" rows="3"></textarea>
+                    <button id="analizarBtn" class="btn-primary">
+                        <span class="btn-text">Analizar Correo</span>
+                        <span class="btn-loader"></span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Results Section (sin cambios) -->
+            <div id="resultadoSection" class="card resultado-section hidden">
+                <div class="resultado-header">
+                    <div id="resultadoIcono" class="resultado-icono"></div>
+                    <h3 id="resultadoTitulo">Resultado del Análisis</h3>
+                </div>
+                <div class="clasificacion">
+                    <span class="label">Clasificación:</span>
+                    <span id="clasificacionTexto" class="value"></span>
+                </div>
+                <div class="probabilidades">
+                    <div class="prob-item">
+                        <div class="prob-label"><span>Probabilidad SPAM</span><span id="probSpam" class="prob-value">0%</span></div>
+                        <div class="progress-bar"><div id="probSpamBar" class="progress-fill spam"></div></div>
+                    </div>
+                    <div class="prob-item">
+                        <div class="prob-label"><span>Probabilidad HAM</span><span id="probHam" class="prob-value">0%</span></div>
+                        <div class="progress-bar"><div id="probHamBar" class="progress-fill ham"></div></div>
+                    </div>
+                </div>
+                <div class="confianza">
+                    <span class="label">Nivel de Confianza:</span><span id="confianzaTexto" class="value"></span>
+                </div>
+            </div>
+            
+            <!-- !!! NUEVA SECCIÓN: UPLOAD DE DATASET !!! -->
+            <div class="card dataset-section">
+                <h2>Entrena el modelo con tu propio Dataset</h2>
+                <p class="subtitle">Sube un archivo .csv con las columnas "mensaje" y "tipo" ('spam'/'ham').</p>
+                
+                <div class="input-group">
+                    <input type="file" id="datasetInput" accept=".csv" class="file-input">
+                    <button id="uploadBtn" class="btn-primary">
+                        <span class="btn-text">Subir y Re-entrenar</span>
+                        <span class="btn-loader"></span>
+                    </button>
+                </div>
+                <p id="uploadStatus" class="upload-status"></p>
+            </div>
+
+
+            <!-- Metrics Section (sin cambios) -->
+            <div class="card metricas-section">
+                <h3>Métricas del Modelo</h3>
+                <div class="metricas-grid">
+                    <div class="metrica-item">
+                        <div class="metrica-icon">📊</div>
+                        <div class="metrica-content">
+                            <span class="metrica-label">Precisión General</span><span id="metricaAccuracy" class="metrica-value">--%</span>
+                        </div>
+                    </div>
+                    <div class="metrica-item">
+                        <div class="metrica-icon">🎯</div>
+                        <div class="metrica-content">
+                            <span class="metrica-label">Precisión SPAM</span><span id="metricaPrecision" class="metrica-value">--%</span>
+                        </div>
+                    </div>
+                    <div class="metrica-item">
+                        <div class="metrica-icon">📈</div>
+                        <div class="metrica-content">
+                            <span class="metrica-label">Exhaustividad</span><span id="metricaRecall" class="metrica-value">--%</span>
+                        </div>
+                    </div>
+                    <div class="metrica-item">
+                        <div class="metrica-icon">⚡</div>
+                        <div class="metrica-content">
+                            <span class="metrica-label">F1-Score</span><span id="metricaF1" class="metrica-value">--%</span>
+                        </div>
+                    </div>
+                    <div class="metrica-item">
+                        <div class="metrica-icon">📧</div>
+                        <div class="metrica-content">
+                            <span class="metrica-label">Total Correos</span><span id="metricaTotal" class="metrica-value">--</span>
+                        </div>
+                    </div>
+                    <div class="metrica-item">
+                        <div class="metrica-icon">⚖️</div>
+                        <div class="metrica-content">
+                            <span class="metrica-label">Balance (SPAM/HAM)</span><span id="metricaBalance" class="metrica-value">--/--</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer (sin cambios) -->
+        <footer class="footer">
+            <p>Desarrollado con Python, scikit-learn y Flask | NLP + Regresión Logística</p>
+        </footer>
+    </div>
+
+    <script>
+        // --- Cargar métricas (función sin cambios) ---
+        async function cargarMetricas() {
+            try {
+                const response = await fetch('/metricas');
+                const data = await response.json();
+                
+                document.getElementById('metricaAccuracy').textContent = data.accuracy + '%';
+                document.getElementById('metricaPrecision').textContent = data.precision + '%';
+                document.getElementById('metricaRecall').textContent = data.recall + '%';
+                document.getElementById('metricaF1').textContent = data.f1_score + '%';
+                document.getElementById('metricaTotal').textContent = data.total_emails;
+                document.getElementById('metricaBalance').textContent = `${data.spam_count}/${data.ham_count}`;
+            } catch (error) {
+                console.error('Error al cargar métricas:', error);
+            }
+        }
+
+        // --- Analizar correo (función sin cambios) ---
+        document.getElementById('analizarBtn').addEventListener('click', async function() {
+            const correo = document.getElementById('correoInput').value;
+            const btn = this;
+            const resultadoSection = document.getElementById('resultadoSection');
+            if (!correo.trim()) { alert('Por favor ingresa un título de correo'); return; }
+
+            btn.classList.add('loading'); btn.disabled = true;
+            try {
+                const response = await fetch('/analizar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ correo: correo })
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    resultadoSection.classList.remove('hidden');
+                    const esSpam = data.es_spam;
+                    document.getElementById('resultadoIcono').innerHTML = esSpam ? '⚠️' : '✅';
+                    document.getElementById('resultadoTitulo').textContent = esSpam ? '¡Advertencia! Correo Sospechoso' : 'Correo Seguro';
+                    document.getElementById('clasificacionTexto').textContent = esSpam ? 'SPAM' : 'HAM (Legítimo)';
+                    document.getElementById('clasificacionTexto').className = esSpam ? 'value spam' : 'value ham';
+                    document.getElementById('probSpam').textContent = data.probabilidad_spam + '%';
+                    document.getElementById('probHam').textContent = data.probabilidad_ham + '%';
+                    document.getElementById('probSpamBar').style.width = data.probabilidad_spam + '%';
+                    document.getElementById('probHamBar').style.width = data.probabilidad_ham + '%';
+                    document.getElementById('confianzaTexto').textContent = data.confianza + '%';
+                    resultadoSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                alert('Error al analizar el correo: ' + error.message);
+            } finally {
+                btn.classList.remove('loading'); btn.disabled = false;
+            }
+        });
+
+        // --- !!! NUEVA FUNCIÓN: UPLOAD DE DATASET !!! ---
+        document.getElementById('uploadBtn').addEventListener('click', async function() {
+            const fileInput = document.getElementById('datasetInput');
+            const file = fileInput.files[0];
+            const btn = this;
+            const uploadStatus = document.getElementById('uploadStatus');
+
+            if (!file) {
+                uploadStatus.textContent = 'Por favor, selecciona un archivo CSV primero.';
+                uploadStatus.style.color = 'var(--accent-warning)';
+                return;
+            }
+
+            btn.classList.add('loading');
+            btn.disabled = true;
+            uploadStatus.textContent = 'Subiendo y entrenando el modelo... Esto puede tardar unos segundos.';
+            uploadStatus.style.color = 'var(--text-secondary)';
+
+            const formData = new FormData();
+            formData.append('datasetFile', file); // 'datasetFile' debe coincidir con el nombre en Flask
+
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData // No se necesita 'Content-Type', el navegador lo pone solo
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    uploadStatus.textContent = data.message;
+                    uploadStatus.style.color = 'var(--accent-success)';
+                    // ¡Importante! Actualizar las métricas en la página
+                    cargarMetricas(); 
+                } else {
+                    uploadStatus.textContent = 'Error: ' + data.error;
+                    uploadStatus.style.color = 'var(--accent-danger)';
+                }
+            } catch (error) {
+                uploadStatus.textContent = 'Error de red: ' + error.message;
+                uploadStatus.style.color = 'var(--accent-danger)';
+            } finally {
+                btn.classList.remove('loading');
+                btn.disabled = false;
+                fileInput.value = ''; // Limpiar el input de archivo
+            }
+        });
+
+        // --- Eventos de teclado y carga inicial (sin cambios) ---
+        document.getElementById('correoInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                document.getElementById('analizarBtn').click();
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', cargarMetricas);
+    </script>
+</body>
+</html>
